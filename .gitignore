@@ -1,0 +1,35 @@
+# Android Studio and generated build files
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
+*.iml
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+*.apks
+
+# Signing keys and local configuration
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+secrets.properties
+.env
+.env.*
+!.env.example
+
+# Python environments and caches
+.venv/
+venv/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+
+# Logs and desktop metadata
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
