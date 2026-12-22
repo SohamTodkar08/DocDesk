@@ -41,6 +41,10 @@ Output is `python-app/build/outputs/apk/debug/python-app-debug.apk`.
 
 **Kotlin** uses Jetpack Compose, Material 3, PDFBox-Android and commonmark-java.
 
+The Kotlin app uses this launcher icon, featuring layered document previews and an eye to represent document viewing:
+
+![DocDesk launcher icon](app/src/main/res/drawable-nodpi/docdesk_icon_image.png)
+
 ```powershell
 .\gradlew.bat :app:assembleDebug
 ```
