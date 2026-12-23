@@ -94,6 +94,15 @@ private fun Desk(state: DeskState) {
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { state.open(it, persist = true) }
     }
+    val documentMimeTypes = remember { arrayOf(
+        "application/pdf", "text/plain", "text/markdown", "text/csv",
+        "application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "application/vnd.oasis.opendocument.text", "application/vnd.oasis.opendocument.spreadsheet",
+        "application/vnd.oasis.opendocument.presentation"
+    ) }
     val copier = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == android.app.Activity.RESULT_OK) result.data?.data?.let(state::saveCopy)
     }
@@ -202,12 +211,12 @@ private fun Desk(state: DeskState) {
                     Text(busy)
                 }
             } else if (current == null && failed == null) {
-                Home(state.recent, { picker.launch(arrayOf("*/*")) }, { state.open(it) })
+                Home(state.recent, { picker.launch(documentMimeTypes) }, { state.open(it) })
             } else if (current == null && failed != null) {
                 Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(failed.name, style = MaterialTheme.typography.headlineSmall)
                     Text(state.message ?: "This file could not be opened.")
-                    Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Pick a file again") }
+                    Button(onClick = { picker.launch(documentMimeTypes) }) { Text("Pick a file again") }
                     OutlinedButton(onClick = { outside(failed, false) }) { Text("Open in another app") }
                 }
             } else if (current != null) key(current) {
@@ -223,7 +232,7 @@ private fun Desk(state: DeskState) {
                 if (format.capability == "Unsupported") {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { outside(current.recent, false) }) { Text("Open in another app") }
-                        OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text("Choose another file") }
+                        OutlinedButton(onClick = { picker.launch(documentMimeTypes) }) { Text("Choose another file") }
                     }
                 } else {
                     if (!fullscreen && format != Format.SLIDES) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
