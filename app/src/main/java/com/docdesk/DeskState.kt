@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -51,6 +52,9 @@ class DeskState(private val app: Application) : AndroidViewModel(app) {
 
     var editing by mutableStateOf(false)
     var slideIndex by mutableStateOf(0)
+    var readerCommand by mutableIntStateOf(0)
+    var readerCommandDirection by mutableIntStateOf(0)
+    fun commandReader(direction: Int) { readerCommandDirection = direction; readerCommand++ }
     var changes by mutableStateOf(Changes())
         private set
     private var saved by mutableStateOf(Changes())

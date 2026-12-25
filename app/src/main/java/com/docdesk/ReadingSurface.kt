@@ -25,10 +25,20 @@ internal fun ReadingSurface(
     vertical: ScrollableState? = null,
     zoom: MutableFloatState = remember(page) { mutableFloatStateOf(1f) },
     turn: ((Int, Int) -> Unit)? = null,
+    state: DeskState? = null,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
     val navigate by rememberUpdatedState(turn)
+    LaunchedEffect(state?.readerCommand) {
+        val direction = state?.readerCommandDirection ?: return@LaunchedEffect
+        if (direction == 2) zoom.floatValue = (zoom.floatValue + .5f).coerceAtMost(4f)
+        else if (direction == -2) zoom.floatValue = (zoom.floatValue - .5f).coerceAtLeast(1f)
+        else if (navigate != null) navigate?.invoke(direction, 0)
+        else if (vertical != null) {
+            scope.launch { vertical.animateScrollBy(direction * 650f) }
+        }
+    }
     var shift by remember(page) { mutableStateOf(Offset.Zero) }
     fun clamp(value: Offset, scale: Float, w: Int, h: Int): Offset {
         val edge = (scale - 1f) / 2
@@ -94,6 +104,7 @@ internal fun GridSurface(
     scroll: androidx.compose.foundation.ScrollState,
     rows: androidx.compose.foundation.lazy.LazyListState,
     atEdge: (Int) -> Boolean,
+    state: DeskState? = null,
     content: @Composable () -> Unit
 ) {
     val scope = rememberCoroutineScope()
@@ -103,5 +114,5 @@ internal fun GridSurface(
         } else if (!atEdge(direction)) {
             scope.launch { rows.animateScrollBy(direction * rows.layoutInfo.viewportSize.height * .94f) }
         }
-    }, content = content)
+    }, state = state, content = content)
 }
