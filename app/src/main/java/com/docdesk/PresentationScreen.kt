@@ -58,7 +58,7 @@ internal fun PresentationScreen(doc: DeskDocument, state: DeskState) {
 
     fun select(index: Int) { state.slideIndex = index.coerceIn(deck.slides.indices) }
     if (landscape()) {
-        SlideStage(deck, selected, doc.source, edits, Modifier.fillMaxSize(), ::select)
+        SlideStage(deck, selected, doc.source, edits, Modifier.fillMaxSize(), ::select, state)
         return
     }
     LaunchedEffect(state.editing) { if (state.editing) showText = true }
@@ -69,7 +69,7 @@ internal fun PresentationScreen(doc: DeskDocument, state: DeskState) {
     }
 
     Column(Modifier.fillMaxSize()) {
-        SlideStage(deck, selected, doc.source, edits, Modifier.weight(1f).fillMaxWidth(), ::select)
+        SlideStage(deck, selected, doc.source, edits, Modifier.weight(1f).fillMaxWidth(), ::select, state)
         Surface(color = MaterialTheme.colorScheme.surface) {
             Column(Modifier.fillMaxWidth()) {
                 SlideNavigation(selected, deck.slides.size, ::select)
@@ -108,7 +108,7 @@ internal fun PresentationScreen(doc: DeskDocument, state: DeskState) {
             Column(Modifier.fillMaxSize().safeDrawingPadding()) {
                 TextButton(onClick = { presenting = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text("Exit presentation") }
-                SlideStage(deck, selected, doc.source, edits, Modifier.weight(1f).fillMaxWidth(), ::select)
+                SlideStage(deck, selected, doc.source, edits, Modifier.weight(1f).fillMaxWidth(), ::select, state)
                 SlideNavigation(selected, deck.slides.size, ::select, dark = true)
             }
         }
@@ -149,10 +149,10 @@ private fun SlideNavigation(index: Int, count: Int, select: (Int) -> Unit, dark:
 
 @Composable
 private fun SlideStage(
-    deck: Presentation, index: Int, source: File, edits: Map<String, Edit>, modifier: Modifier, select: (Int) -> Unit
+    deck: Presentation, index: Int, source: File, edits: Map<String, Edit>, modifier: Modifier, select: (Int) -> Unit, state: DeskState
 ) {
     ReadingSurface(modifier.background(CanvasBackground), index,
-        turn = { direction, _ -> select(index + direction) }) {
+        turn = { direction, _ -> select(index + direction) }, state = state) {
         BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val width = minOf(maxWidth, maxHeight * deck.aspectRatio)
             SlideCanvas(deck, index, source, edits, Modifier.size(width, width / deck.aspectRatio))

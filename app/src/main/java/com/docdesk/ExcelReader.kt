@@ -117,7 +117,7 @@ internal fun ExcelReader(doc: DeskDocument, state: DeskState) {
                 else -> return@GridSurface false
             }
             true
-        }) {
+        }, state = state) {
         if (columns.isEmpty() || rows.count == 0 && frozen == null) {
             Text("This view has no visible cells.", Modifier.padding(16.dp))
         } else {

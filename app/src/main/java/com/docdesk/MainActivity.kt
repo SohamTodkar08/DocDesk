@@ -89,7 +89,6 @@ private fun Desk(state: DeskState) {
     var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
     var export by remember { mutableStateOf(false) }
     var formats by remember { mutableStateOf(false) }
-    var presentationMenu by remember(current) { mutableStateOf(false) }
     val snack = remember { SnackbarHostState() }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { state.open(it, persist = true) }
@@ -160,44 +159,10 @@ private fun Desk(state: DeskState) {
             },
             actions = {
                 if (current == null) IconButton(onClick = { formats = true }) { Icon(Icons.Default.Info, "Supported formats") }
-                else if (current.annotatable || current.doc.sections.any { it.fields.any(Field::editable) } ||
-                    current.doc.format == Format.CSV) {
-                    TextButton(onClick = { state.editing = !state.editing }, enabled = state.busy == null) {
-                        Text(if (state.editing) "Done" else if (current.annotatable) "Annotate" else if (current.doc.format == Format.SLIDES) "Edit text" else "Edit")
-                    }
-                }
-                if (current?.doc?.format == Format.SLIDES) {
-                    Box {
-                        IconButton(onClick = { presentationMenu = true }, enabled = state.busy == null) {
-                            Icon(Icons.Default.MoreVert, "Presentation options")
-                        }
-                        DropdownMenu(expanded = presentationMenu, onDismissRequest = { presentationMenu = false }) {
-                            if (state.dirty) DropdownMenuItem(text = { Text("Save") }, onClick = {
-                                presentationMenu = false
-                                export = true
-                            })
-                            DropdownMenuItem(text = { Text("Save a copy") }, onClick = {
-                                presentationMenu = false
-                                export = true
-                            })
-                            if (state.canUndo || state.canRedo || state.editing) {
-                                DropdownMenuItem(text = { Text("Undo") }, enabled = state.canUndo, onClick = {
-                                    presentationMenu = false
-                                    state.undo()
-                                })
-                                DropdownMenuItem(text = { Text("Redo") }, enabled = state.canRedo, onClick = {
-                                    presentationMenu = false
-                                    state.redo()
-                                })
-                            }
-                            DropdownMenuItem(text = { Text("Share") }, onClick = {
-                                presentationMenu = false
-                                if (state.dirty) state.notify("Save a copy to share your latest changes.")
-                                else outside(current.recent, true)
-                            })
-                        }
-                    }
-                }
+                if (current != null) DocumentOverflow(current, state, { export = true }, {
+                    if (state.dirty) state.notify("Save a copy to share your latest changes.")
+                    else outside(current.recent, true)
+                })
             })
     }) { inset ->
         Column(Modifier.fillMaxSize().padding(if (fullscreen) PaddingValues(0.dp) else inset).imePadding()) {
@@ -235,18 +200,6 @@ private fun Desk(state: DeskState) {
                         OutlinedButton(onClick = { picker.launch(documentMimeTypes) }) { Text("Choose another file") }
                     }
                 } else {
-                    if (!fullscreen && format != Format.SLIDES) FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                        if (state.dirty) TextButton(onClick = { export = true }) { Text("Save") }
-                        TextButton(onClick = { export = true }) { Text("Save a copy") }
-                        if (state.editing || state.canUndo || state.canRedo) {
-                            TextButton(onClick = state::undo, enabled = state.canUndo) { Text("Undo") }
-                            TextButton(onClick = state::redo, enabled = state.canRedo) { Text("Redo") }
-                        }
-                        TextButton(onClick = {
-                            if (state.dirty) state.notify("Save a copy to share your latest changes.")
-                            else outside(current.recent, true)
-                        }) { Text("Share") }
-                    }
                     if (!fullscreen) HorizontalDivider()
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (format) {
@@ -257,6 +210,10 @@ private fun Desk(state: DeskState) {
                             Format.TXT, Format.MD -> TextReader(current.doc, state)
                             else -> OfficeReader(current.doc, state)
                         }
+                        if (fullscreen) DocumentOverflow(current, state, { export = true }, {
+                            if (state.dirty) state.notify("Save a copy to share your latest changes.")
+                            else outside(current.recent, true)
+                        }, Modifier.align(Alignment.TopEnd))
                     }
                 }
             }
@@ -294,6 +251,40 @@ private fun Desk(state: DeskState) {
                 }
             }
         }, confirmButton = { TextButton(onClick = { formats = false }) { Text("Done") } })
+}
+
+@Composable
+private fun DocumentOverflow(
+    current: Session,
+    state: DeskState,
+    save: () -> Unit,
+    share: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember(current) { mutableStateOf(false) }
+    Box(modifier) {
+        IconButton(onClick = { expanded = true }, enabled = state.busy == null) {
+            Icon(Icons.Default.MoreVert, "Document options")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (state.dirty) DropdownMenuItem(text = { Text("Save") }, onClick = { expanded = false; save() })
+            DropdownMenuItem(text = { Text("Save a copy") }, onClick = { expanded = false; save() })
+            if (current.annotatable || current.doc.sections.any { it.fields.any(Field::editable) } || current.doc.format == Format.CSV) {
+                DropdownMenuItem(text = {
+                    Text(if (state.editing) "Done editing" else if (current.annotatable) "Annotate / Edit" else "Edit")
+                }, onClick = { expanded = false; state.editing = !state.editing })
+            }
+            DropdownMenuItem(text = { Text("Zoom in") }, onClick = { expanded = false; state.commandReader(2) })
+            DropdownMenuItem(text = { Text("Zoom out") }, onClick = { expanded = false; state.commandReader(-2) })
+            DropdownMenuItem(text = { Text("Previous") }, onClick = { expanded = false; state.commandReader(-1) })
+            DropdownMenuItem(text = { Text("Next") }, onClick = { expanded = false; state.commandReader(1) })
+            if (state.canUndo || state.canRedo) {
+                DropdownMenuItem(text = { Text("Undo") }, enabled = state.canUndo, onClick = { expanded = false; state.undo() })
+                DropdownMenuItem(text = { Text("Redo") }, enabled = state.canRedo, onClick = { expanded = false; state.redo() })
+            }
+            DropdownMenuItem(text = { Text("Share") }, onClick = { expanded = false; share() })
+        }
+    }
 }
 
 @Composable

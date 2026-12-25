@@ -41,7 +41,7 @@ internal fun TextReader(doc: DeskDocument, state: DeskState) {
             html?.let { AnnotatedString.fromHtml(it, linkInteractionListener = {}) } ?: AnnotatedString(text)
         }
         val scroll = rememberScrollState()
-        ReadingSurface(vertical = scroll) {
+        ReadingSurface(vertical = scroll, state = state) {
             Text(reading, Modifier.fillMaxSize().verticalScroll(scroll).padding(8.dp),
                 style = MaterialTheme.typography.bodyLarge)
         }
@@ -57,7 +57,7 @@ internal fun OfficeReader(doc: DeskDocument, state: DeskState) {
         if (landscape() || !state.editing) {
             val paragraphs = remember(fields) { fields.groupBy(Field::group).values.toList() }
             val list = rememberLazyListState()
-            ReadingSurface(vertical = list) {
+            ReadingSurface(vertical = list, state = state) {
             LazyColumn(state = list, contentPadding = PaddingValues(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(paragraphs) { paragraph ->
                     val line = buildAnnotatedString {
@@ -137,7 +137,7 @@ internal fun SheetReader(doc: DeskDocument, state: DeskState) {
             val move = if (direction > 0) stop < columns else start > 0
             if (move) block = start / 12 + direction
             move
-        }) {
+        }, state = state) {
         Column(Modifier.fillMaxSize().horizontalScroll(scroll).width((52 + (stop - start) * 124).dp)) {
             Row(Modifier.background(MaterialTheme.colorScheme.primaryContainer)) {
                 GridValue("#", 52)

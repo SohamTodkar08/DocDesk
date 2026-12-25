@@ -25,6 +25,14 @@ internal fun PdfReader(session: Session, state: DeskState) {
     val fullscreen = landscape()
     val scale = remember(page) { mutableFloatStateOf(1f) }
     var zoom by scale
+    LaunchedEffect(state.readerCommand) {
+        when (state.readerCommandDirection) {
+            -1 -> page = (page - 1).coerceAtLeast(0)
+            1 -> page = (page + 1).coerceAtMost(session.pages - 1)
+            -2 -> zoom = (zoom - .5f).coerceAtLeast(1f)
+            2 -> zoom = (zoom + .5f).coerceAtMost(4f)
+        }
+    }
     var tool by remember { mutableStateOf<String?>(null) }
     var first by remember(page, tool, state.editing) { mutableStateOf<Offset?>(null) }
     var noteAt by remember { mutableStateOf<Offset?>(null) }
@@ -54,12 +62,6 @@ internal fun PdfReader(session: Session, state: DeskState) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        if (!fullscreen) FlowRow(Modifier.padding(horizontal = 8.dp)) {
-            TextButton(onClick = { page-- }, enabled = page > 0) { Text("Previous") }
-            TextButton(onClick = { page++ }, enabled = page + 1 < session.pages) { Text("Next") }
-            TextButton(onClick = { zoom = (zoom - .5f).coerceAtLeast(1f) }, enabled = zoom > 1f) { Text("Zoom out") }
-            TextButton(onClick = { zoom = (zoom + .5f).coerceAtMost(4f) }, enabled = zoom < 4f) { Text("Zoom in") }
-        }
         if (!fullscreen) Text("Page ${page + 1} of ${session.pages}", Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
         if (!fullscreen && state.editing) {
             FlowRow(Modifier.padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
