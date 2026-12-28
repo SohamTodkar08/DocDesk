@@ -2,7 +2,7 @@
 
 DocDesk is an offline document viewer and editor for Android. The Python version runs CPython on the phone using Chaquopy. Python generates the screens, handles application state, and reads and writes the documents. A small Java activity hosts the screens and connects Python to Android's file picker, share sheet, and PDF page renderer.
 
-This repository is named **DockDeskk**. Both builds appear as **DocDesk** on Android. Start with the Python build to try the newer interface, or choose Kotlin to work on the native Compose app.
+Both builds appear as **DocDesk** on Android. Start with the Python build to try the newer interface, or choose Kotlin to work on the native Compose app. The Kotlin app includes Light, Dark, and System appearance modes, available from the top-right theme button. System mode follows the device's current appearance, and the selected mode is saved between launches.
 
 | Build | Source | Version | Device requirements |
 | --- | --- | --- | --- |
@@ -16,8 +16,8 @@ Both target Android 15 (API 35) and use the same application ID, `com.docdesk`. 
 Run each command on a separate line in PowerShell. If you already have the project, open a terminal in the folder containing `gradlew.bat` and skip cloning.
 
 ```powershell
-git clone https://github.com/SohamTodkar08/DockDeskk.git
-cd DockDeskk
+git clone https://github.com/SohamTodkar08/DocDesk.git
+cd DocDesk
 ```
 
 ## 2. Set up the build
@@ -153,7 +153,7 @@ On the API 35 emulator at 360 dp wide with 125% system text size, the CSV flow p
 
 ## 8. Publish changes to GitHub
 
-The initial commit was pushed to `main` after correcting the existing remote from `DockDesk.git` to `DockDeskk.git` and selecting the GitHub account with write access. A fresh clone already has the correct remote.
+The GitHub repository is [SohamTodkar08/DocDesk](https://github.com/SohamTodkar08/DocDesk). A fresh clone already has the correct remote.
 
 Check the current folder, branch and destination before publishing.
 
@@ -165,7 +165,7 @@ git remote -v
 If `origin` already exists and points to the wrong repository, update it once.
 
 ```powershell
-git remote set-url origin https://github.com/SohamTodkar08/DockDeskk.git
+git remote set-url origin https://github.com/SohamTodkar08/DocDesk.git
 ```
 
 If GitHub returns **403**, check the account named in the error. On Windows with Git Credential Manager, replace `YOUR_USERNAME` with an account that has write access. The local setting applies only to this repository. Contributors without write access can push to a fork and open a pull request.
@@ -185,4 +185,4 @@ git commit -m "Update DocDesk setup and usage guide"
 git push -u origin main
 ```
 
-Verify the rendered [README on GitHub](https://github.com/SohamTodkar08/DockDeskk#readme). Keep local SDK settings, signing keys and generated builds out of commits.
+Verify the rendered [README on GitHub](https://github.com/SohamTodkar08/DocDesk#readme). Keep local SDK settings, signing keys and generated builds out of commits.
