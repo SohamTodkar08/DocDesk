@@ -20,6 +20,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -37,14 +40,26 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) receive(intent)
         setContent {
-            val colors = if (isSystemInDarkTheme()) darkColorScheme(
+            val preferences = remember { getSharedPreferences("appearance", MODE_PRIVATE) }
+            var themeMode by remember { mutableStateOf(preferences.getString("theme", "system") ?: "system") }
+            val useDarkTheme = when (themeMode) {
+                "dark" -> true
+                "light" -> false
+                else -> isSystemInDarkTheme()
+            }
+            val colors = if (useDarkTheme) darkColorScheme(
                 primary = Color(0xffa2dfc5), background = Color(0xff111b19), surface = Color(0xff162320)
             ) else lightColorScheme(
                 primary = Color(0xff145e4c), primaryContainer = Color(0xffd1eddf),
                 onPrimaryContainer = Color(0xff113d31), secondaryContainer = Color(0xffffe4b5),
                 background = Color(0xfff6f8f3), surface = Color(0xfffcfdf8), surfaceVariant = Color(0xffe6ede6)
             )
-            MaterialTheme(colorScheme = colors) { Desk(desk) }
+            MaterialTheme(colorScheme = colors) {
+                Desk(desk, themeMode) { mode ->
+                    themeMode = mode
+                    preferences.edit().putString("theme", mode).apply()
+                }
+            }
         }
     }
 
@@ -66,7 +81,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Desk(state: DeskState) {
+private fun Desk(state: DeskState, themeMode: String, setThemeMode: (String) -> Unit) {
     val context = LocalContext.current
     val current = state.session
     val fullscreen = landscape() && current != null && current.doc.format.capability != "Unsupported"
@@ -158,6 +173,7 @@ private fun Desk(state: DeskState) {
                 ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to recent files") }
             },
             actions = {
+                ThemeSelector(themeMode, setThemeMode)
                 if (current == null) IconButton(onClick = { formats = true }) { Icon(Icons.Default.Info, "Supported formats") }
                 if (current != null) DocumentOverflow(current, state, { export = true }, {
                     if (state.dirty) state.notify("Save a copy to share your latest changes.")
@@ -210,10 +226,13 @@ private fun Desk(state: DeskState) {
                             Format.TXT, Format.MD -> TextReader(current.doc, state)
                             else -> OfficeReader(current.doc, state)
                         }
-                        if (fullscreen) DocumentOverflow(current, state, { export = true }, {
-                            if (state.dirty) state.notify("Save a copy to share your latest changes.")
-                            else outside(current.recent, true)
-                        }, Modifier.align(Alignment.TopEnd))
+                        if (fullscreen) Row(Modifier.align(Alignment.TopEnd)) {
+                            ThemeSelector(themeMode, setThemeMode)
+                            DocumentOverflow(current, state, { export = true }, {
+                                if (state.dirty) state.notify("Save a copy to share your latest changes.")
+                                else outside(current.recent, true)
+                            })
+                        }
                     }
                 }
             }
@@ -251,6 +270,32 @@ private fun Desk(state: DeskState) {
                 }
             }
         }, confirmButton = { TextButton(onClick = { formats = false }) { Text("Done") } })
+}
+
+@Composable
+private fun ThemeSelector(themeMode: String, setThemeMode: (String) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            val icon = when (themeMode) {
+                "dark" -> Icons.Default.DarkMode
+                "light" -> Icons.Default.LightMode
+                else -> Icons.Default.BrightnessAuto
+            }
+            Icon(icon, "Theme: ${themeMode.replaceFirstChar(Char::uppercase)}")
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(text = { Text("System") }, leadingIcon = { Icon(Icons.Default.BrightnessAuto, null) },
+                trailingIcon = { if (themeMode == "system") Text("✓") },
+                onClick = { expanded = false; setThemeMode("system") })
+            DropdownMenuItem(text = { Text("Light") }, leadingIcon = { Icon(Icons.Default.LightMode, null) },
+                trailingIcon = { if (themeMode == "light") Text("✓") },
+                onClick = { expanded = false; setThemeMode("light") })
+            DropdownMenuItem(text = { Text("Dark") }, leadingIcon = { Icon(Icons.Default.DarkMode, null) },
+                trailingIcon = { if (themeMode == "dark") Text("✓") },
+                onClick = { expanded = false; setThemeMode("dark") })
+        }
+    }
 }
 
 @Composable
